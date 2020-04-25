@@ -1,1 +1,303 @@
-Welcome to the TEST wiki!
+[1. 导言](#1-导言)
+- [1.1. 系统设计前提](#11-系统设计前提)
+- [1.2. 系统设计目的](#12-系统设计目的)
+- [1.3. 版本更新记录](#13-版本更新记录)  
+
+[2. 系统体系结构](#2-系统体系结构)    
+[3. 数据模型](#3-数据模型)  
+- [3.1. 概述](#31-概述)
+
+[4. 子系统设计](#4-子系统设计)
+- [4.1. 博物馆网站数据采集子系统设计](#41-博物馆网站数据采集子系统设计)
+- [4.2. 博物馆新闻采集分析子系统设计](#42-博物馆新闻采集分析子系统设计)
+- [4.3. 博物馆信息服务子系统设计](#43-博物馆信息服务子系统设计)
+- [4.4. 博物馆导览子系统设计](#44-博物馆导览子系统设计)
+- [4.5. 后台管理子系统设计](#45-后台管理子系统设计)
+    - [4.5.1. 系统组织结构图](#451-系统组织结构图)
+    - [4.5.2. 功能模块](#452-功能模块)
+    - [4.5.3. 界面设计](#453-界面设计)
+# 1. 导言
+本文档为博物馆应用平台系统的设计初稿。
+
+## 1.1. 系统设计前提
+* 完成了系统需求分析
+## 1.2. 系统设计目的
+* 为开发人员提供开发指导
+## 1.3. 版本更新记录
+|当前版本|更新日期|更新内容概述|更新者|
+|--------|-------|-----------|---|
+|0.1|2020.4.17|添加了框架|张昊|
+|0.2|2020.4.17|添加了系统体系结构|张昊|
+|0.3|2020.4.19|添加了后台|张昊|
+|0.4|2020.4.21|添加了导览子系统设计|黄国庆|
+|0.5|2020.4.21|添加了信息服务子系统设计|石望远|
+
+# 2. 系统体系结构
+经过分析，本系统应满足：
+* 基于浏览器和移动端进行显示，方便用户使用。
+* 采用MVC结构，分化各个部件。
+* 使用Django框架，为开发提供便利。
+
+系统整体分为三层：
+* 视图层(V)：
+    * 完成界面显示逻辑，用于展示信息，和用户产生交互并将交互结果传给控制层。
+* 控制层(M)：
+    * 完成业务逻辑验证。
+    * 调用模型组件。
+    * 决定合适的视图组件返回给用户。
+* 模型层(M)：
+    * 与数据库交互，提供供控制层调用的组件。
+
+各子系统之间只存在模型层的和部分控制层的共用。
+相互关系如图：  
+![系统组织结构图](images/system-model.png)
+
+# 3. 数据模型
+## 3.1. 概述
+系统数据可分为两大类：以用户信息衍生的数据和以博物馆信息衍生的数据。
+博物馆表：
+Museum（博物馆表）:
+| 字段名称 | 字段类型
+| :---|:---
+| museumID（博物馆ID key）| int
+| museumName(博物馆名称) | varchar(45)
+| introduction(博物馆基本介绍)	 |   text
+| opentime(开放时间)	 | varchar(45)
+| Link（官网链接）	 |  varchar(45)
+| location （位置） |varchar(45)
+| label (标签(等级)) |vachar(45)/set
+| museum _introduction (简介) |text
+| grade（博物馆评分） |double
+ | annual_visits(年参观量) |int
+ | area(占地面积) |double
+ | telephone(电话) |varchar(45)
+ | admission _fee(门票) |text
+ | open _time(开放时间) |text
+ | building_time (建馆时间) |varchar(45)
+ | collection_number (藏品数) |int
+
+Exhibition（展览表）:
+| 字段名称 | 字段类型
+| :---|:---
+|exhibitionID（展览主题ID——key)	 | int
+|museumID（博物馆ID）| int
+| exhibitionTime(展览时间) |   varchar(45)
+|exhibitionTheme（展览主题)	 | varchar(45)
+|exhibitionIntroduction(展览介绍)	 |  text
+| exhibitionLocation(展览地点) |text
+| exhibitionTel(展览咨询电话) |text
+| exhibitionThingList(展览品集) |set(存储collectionID)
+| exhibition _picture(展览图片) |text(url)
+
+Education(教育活动表):
+| 字段名称 | 字段类型
+| :---|:---
+| educationID(教育活动ID)   	 | int
+| MuseumID（博物馆ID）| int
+| educationName(教育活动名称)   	 | varchar(45)
+|educationLink（教育活动详细介绍链接）	 |  varchar(45)
+
+Collection(藏品表):
+| 字段名称 | 字段类型
+| :---|:---
+|CollectionID（经典藏品ID——key）	 |  int
+|museumID（博物馆ID）| int
+|collectionName（经典藏品名称）	  	 | varchar(45)
+| collectionIntroduction|text
+| collection _age(藏品年代) |varchar(45)
+| collectionImage(经典藏品图片）|varchar(45)(图片链接)
+
+Academic(学术研究表):
+| 字段名称 | 字段类型
+| :---|:---
+|academicResearchID(学术研究文章ID———KEY)	 |  int
+|museumID（博物馆ID）| int
+|academicResearchTime(学术研究文章发布时间)	  	 | varchar(45)
+|academicResearchTitle(学术研究文章标题)	 |  varchar(45)
+| academicResearchLink（文章链接）|varchar(45)
+
+MuseumNews(博物馆新闻表):
+| 字段名称 | 字段类型
+| :---|:---
+|newsID(新闻ID——key)  	 | int
+|museumID（博物馆ID）| int
+|newsTitle(新闻标题)  	 | varchar(45)
+|newsTime(新闻发布时间)	 |  time
+|newsmaintext (新闻正文)）|text
+|positive/negative(正面/负面)|varchar(45)/boolean
+
+Explanation(讲解表)：
+| 字段名称 | 字段类型|
+| -------- | -------- |
+| explanationID (讲解id) |int 
+| explanationName (讲解名称） |varchar(45)
+| explainerID (讲解员id) |int( 对应userid)
+| explanationTime (讲解时长) |int
+| explanationLanguage (讲解语音) |text(链接)
+| recommendedTime(推荐游玩时长) |double
+
+MuseumRank(排行榜表)：
+| 字段名称 |字段类型|
+| --- | --- |
+| museumID（博物馆ID key）| int
+|xxx排行榜排名|int
+|...(若干个排行榜字段，以最终项目为准)|int
+
+users(用户表)
+| 字段名称 |字段类型|
+| --- | --- |
+| userid(用户ID--key) | int |
+| username（姓名） |varchar(45)|
+| nickname（昵称） |varchar(45)|
+| telephone(电话) | varchar(45)      |
+| IDcard(身份证) | varchar(45)  |
+| password(密码) | varchar(45) |
+
+
+userComments(用户反馈表)：
+| 字段名称 |字段类型|
+| --- | --- |
+|commentID(评论ID，key)|int|
+|userid(用户ID)|int|
+| museum_id(博物馆id) | int |
+| comment(评论) |text|
+| sentiAnalysis_environment(感情分析数组-环境) |int|
+| sentiAnalysis_exhibit(感情分析数组-展览) |int|
+| sentiAnalysis_service(感情分析数组-服务) |int|
+
+
+# 4. 子系统设计
+## 4.1. 博物馆网站数据采集子系统设计
+[博物馆网站数据采集子系统设计](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/wiki/%E5%8D%9A%E7%89%A9%E9%A6%86%E7%BD%91%E7%AB%99%E6%95%B0%E6%8D%AE%E9%87%87%E9%9B%86%E5%AD%90%E7%B3%BB%E7%BB%9F%E2%80%94%E2%80%94%E8%AE%BE%E8%AE%A1%E6%8A%A5%E5%91%8A)
+## 4.2. 博物馆新闻采集分析子系统设计
+### 4.2.1功能模块
+[博物馆新闻采集分析子系统功能模块](https://github.com/LyTae0321/TEST/blob/master/%E8%AE%BE%E8%AE%A1%E5%9B%BE.png)
+### 4.2.1接口与字段
+| 接口名 | 字段类型
+| :---|:---
+|新闻采集  | int 
+## 4.3. 博物馆信息服务子系统设计
+### 4.3.1功能模块
+[博物馆导览子系统功能模块](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/%E5%8D%9A%E7%89%A9%E9%A6%86%E4%BF%A1%E6%81%AF%E6%9C%8D%E5%8A%A1%E5%AD%90%E7%B3%BB%E7%BB%9F.png)
+### 4.3.2界面设计
+- 登录、注册页面（与导览子系统共用）
+
+  [短信验证码登录](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/短信验证码登录.jpg)
+
+  [手机号密码登录](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/手机号密码登录.jpg)
+
+  [注册](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/注册.jpg)
+
+- 信息浏览页面
+    - 地区博物馆总览   
+        - [列表浏览](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/列表查询.jpg)
+
+        - [地图浏览](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/地图查询.jpg)
+
+    - 博物馆详细信息浏览    
+        - [博物馆简介](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/博物馆导览子系统界面设计简介部分.jpg)
+
+        - [藏品](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/博物馆导览子系统界面设计藏品部分.jpg)
+
+        - [展览](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/博物馆导览子系统界面设计展览部分.jpg)
+
+        - [博物馆新闻](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/博物馆导览子系统界面设计展览部分.jpg)
+
+    - 地区博物馆排行   
+        - [排行榜](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/排行榜.jpg)
+- 用户反馈界面  
+    - [用户反馈](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/用户反馈.jpg)
+## 4.4. 博物馆导览子系统设计
+### 4.4.1. 功能模块
+[博物馆导览子系统功能模块](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/%E5%8D%9A%E7%89%A9%E9%A6%86%E5%AF%BC%E8%A7%88%E5%AD%90%E7%B3%BB%E7%BB%9F%E5%8A%9F%E8%83%BD%E6%A8%A1%E5%9D%97.jpg)
+### 4.4.2. 界面设计
+- 登录、注册页面
+
+  [短信验证码登录](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/短信验证码登录.jpg)
+
+  [手机号密码登录](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/手机号密码登录.jpg)
+
+  [注册](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/注册.jpg)
+
+- 城市展示页面
+
+  [总览](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/博物馆导览子系统界面设计城市展示页面总览.jpg)
+
+  [简介](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/博物馆导览子系统界面设计简介部分.jpg)
+
+  [讲解](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/博物馆导览子系统界面设计讲解部分.jpg)
+
+  [藏品](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/博物馆导览子系统界面设计藏品部分.jpg)
+
+  [展览](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/博物馆导览子系统界面设计展览部分.jpg)
+
+- 个人页面
+
+  [个人信息页面](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/interfacial_design/个人信息页面.jpg)
+### 4.4.3. 类图设计
+## 4.5. 后台管理子系统设计
+### 4.5.1. 系统组织结构图
+## 4.5. 后台管理子系统设计
+### 4.5.1. 功能模块
+- 用户管理
+    - 修改用户信息
+        - 更改用户信息
+        - 更改用户的用户组
+    - 添加用户
+        - 填入用户信息
+    - 删除用户
+- 讲解审核
+    - 未审核
+        - 通过
+        - 不通过
+        - 标记待核审内容优先级
+    - 已审核
+        - 折叠讲解
+        - 报错/举报讲解审核
+        - 置顶讲解
+- 数据管理
+    - 博物馆信息
+        - 新建
+        - 修改
+        - 删除
+    - 展览信息
+        - 新建
+        - 修改
+        - 删除
+    - 藏品信息
+        - 新建
+        - 修改
+        - 删除
+    - 新闻信息
+        - 新建
+        - 修改
+        - 删除
+    - 讲解信息
+        - 新建
+        - 修改
+        - 删除
+    - 评论信息
+        - 隐藏评论
+        - 删除评论
+    - 数据库操作日志
+        - 记录
+- 数据备份和恢复
+    - 服务器端文件恢复
+        - 选择文件
+        - 恢复文件
+    - 数据库恢复
+        - 选择数据库历史版本
+### 4.5.2. 界面设计
+- 登陆界面  
+包括账号和密码两个输入框，和下方的一个“登陆”按钮。
+- 主界面  
+包括“用户管理”，“讲解审核”，“数据管理”，“数据备份和恢复”四个按钮。
+- 子界面
+    - 用户管理界面  
+    显示全部用户信息和用户组，侧边栏分别有“修改”，“添加”，“删除”三个按钮。
+    - 讲解审核界面  
+    分为“未审核”和“已审核”两部分，底下分别列出讲解名称。
+    - 数据管理界面  
+    显示“博物馆”，“展览”，“藏品”，“新闻”，“讲解”，“评论”，“数据库操作日志”几个选项。
+    - 数据备份和恢复界面  
+    显示“服务队文件恢复”，“数据库恢复”两个按钮。
