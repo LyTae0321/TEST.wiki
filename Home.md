@@ -173,9 +173,9 @@ userComments(用户反馈表)：
 ### 4.2.1功能模块
 [博物馆新闻采集分析子系统功能模块](https://github.com/LyTae0321/TEST/blob/master/%E8%AE%BE%E8%AE%A1%E5%9B%BE.png)
 ### 4.2.1接口与字段
-| 接口名 | 字段类型
+| 接口名 | 接口地址
 | :---|:---
-|新闻采集  | int 
+|新闻采集  | https://search.cctv.com/index.php
 ## 4.3. 博物馆信息服务子系统设计
 ### 4.3.1功能模块
 [博物馆导览子系统功能模块](https://github.com/buctcs1701-SEdesign/SEdesign-LibraryPlatfrom/blob/master/doc_images/%E5%8D%9A%E7%89%A9%E9%A6%86%E4%BF%A1%E6%81%AF%E6%9C%8D%E5%8A%A1%E5%AD%90%E7%B3%BB%E7%BB%9F.png)
