@@ -174,7 +174,7 @@ userComments(用户反馈表)：
 [博物馆新闻采集分析子系统功能模块](https://github.com/LyTae0321/TEST/blob/master/%E8%AE%BE%E8%AE%A1%E5%9B%BE.png)
 ### 4.2.1接口与字段
 | 接口名 | 接口地址 | 接口参数 | 返回结果|
-| :---|:---
+| :---|:---| :---|:---
 |新闻采集  | https://search.cctv.com/index.php | qtext:博物馆名称；type:web | 新闻内容
 ## 4.3. 博物馆信息服务子系统设计
 ### 4.3.1功能模块
